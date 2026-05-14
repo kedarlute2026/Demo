@@ -1,0 +1,96 @@
+from zeep import Client
+from zeep.transports import Transport
+import requests
+import xml.etree.ElementTree as ET
+from tkinter import Tk, messagebox
+
+
+# =========================
+# CONFIG
+# =========================
+WSDL_URL = "https://xyz/cardServices.asmx?WSDL"
+
+
+# =========================
+# BUILD REQUEST XML
+# =========================
+def build_xml_request(message_id: str, system_id: str, requestor_id: str) -> str:
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<bridge xmlns="http://tempuri.org/">
+    <Header>
+        <MessageID>{message_id}</MessageID>
+        <SystemID>{system_id}</SystemID>
+        <RequestorID>{requestor_id}</RequestorID>
+    </Header>
+</bridge>
+"""
+
+
+# =========================
+# PARSE RESPONSE XML
+# =========================
+def extract_card_number(xml_string: str) -> str:
+    try:
+        root = ET.fromstring(xml_string)
+
+        # Try without namespace first
+        node = root.find(".//CardNumber")
+
+        if node is None:
+            # fallback: namespace-agnostic search
+            for elem in root.iter():
+                if "CardNumber" in elem.tag:
+                    return elem.text
+
+        return node.text if node is not None else "CardNumber not found"
+
+    except Exception as e:
+        return f"Parse error: {str(e)}"
+
+
+# =========================
+# MAIN CALL FUNCTION
+# =========================
+def call_service():
+    # Optional: handle SSL issues safely (common in UAT)
+    session = requests.Session()
+    session.verify = True  # set False only if corporate cert issue
+
+    client = Client(wsdl=WSDL_URL, transport=Transport(session=session))
+
+    # Step: build XML request
+    xml_request = build_xml_request(
+        message_id="99",
+        system_id="98",
+        requestor_id="12"
+    )
+
+    # Step: invoke SOAP method
+    response = client.service.LoadBridgeXml(xmlRequest=xml_request)
+
+    return response
+
+
+# =========================
+# RUN + UI OUTPUT
+# =========================
+def main():
+    try:
+        response_xml = call_service()
+
+        # Extract CardNumber
+        card_number = extract_card_number(response_xml)
+
+        # Show result in message box
+        root = Tk()
+        root.withdraw()
+        messagebox.showinfo("Card Number", card_number)
+
+    except Exception as e:
+        root = Tk()
+        root.withdraw()
+        messagebox.showerror("SOAP Error", str(e))
+
+
+if __name__ == "__main__":
+    main()

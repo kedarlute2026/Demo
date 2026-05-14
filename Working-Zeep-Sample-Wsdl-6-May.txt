@@ -1,0 +1,25 @@
+from zeep import Client
+from tkinter import Tk, messagebox
+
+# Step 1: Load WSDL
+wsdl_path = r"c:\xml-download.wsdl"
+client = Client(wsdl=wsdl_path)
+
+try:
+    # Step 2–5: Call the function "CountryName" with input parameter
+    response = client.service.CountryName(sCountryISOCode="USA")
+
+    # Step 6: Extract result (Zeep usually returns directly or inside an object)
+    result = response
+
+    # Initialize Tkinter (hidden root window)
+    root = Tk()
+    root.withdraw()
+
+    # Show result in message box
+    messagebox.showinfo("Result", f"Country Name: {result}")
+
+except Exception as e:
+    root = Tk()
+    root.withdraw()
+    messagebox.showerror("Error", str(e))

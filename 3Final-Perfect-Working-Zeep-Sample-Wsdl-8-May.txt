@@ -1,0 +1,45 @@
+from zeep import Client
+from tkinter import Tk, messagebox
+
+# Define global variable
+global_result = None
+
+def calculate_sum():
+    global global_result
+    wsdl_path = "http://www.dneonline.com/calculator.asmx?WSDL"
+    client = Client(wsdl=wsdl_path)
+
+    try:
+        root = Tk()
+        root.withdraw()
+
+        # Call Add
+        response = client.service.Add(intA=11, intB=2)
+        global_result = response  # store in global
+
+        messagebox.showinfo("Result", f"Result of 11 + 2 = {global_result}")
+
+    except Exception as e:
+        root = Tk()
+        root.withdraw()
+        messagebox.showerror("Error", str(e))
+
+# Run calculation
+calculate_sum()
+
+# Now global_result can be accessed anywhere in this file
+print("Stored result:", global_result)
+
+
+==========
+=== Create a new ".py" file and copy paste below code to call above function and get global result
+
+import calculator
+from tkinter import Tk, messagebox
+
+# Run the calculation first to set the global_result
+calculator.calculate_sum()
+
+# Access the global variable
+messagebox.showinfo("Result from calculator:", calculator.global_result)
+print("Result from calculator:", calculator.global_result)

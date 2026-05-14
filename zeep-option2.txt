@@ -1,0 +1,17 @@
+As a software developer i need a code in python using zeep library
+Step 1: Load "c:\xml-download.wsdl"
+Step 2: "Get"
+Step 3: Search Function Name "CountryName"
+Step 4: Input value for "sCountryISOCode" as "USA"
+Step 5: "Invoke"
+Step 6: Capture Output Value under Body "result" and print using Message Box
+
+
+venv\Scripts\activate
+pip install zeep
+python.exe -m pip install --upgrade pip
+python -c "import zeep; print(zeep.__version__)"
+
+create an "card.asmx" for credit card creation with function named "LoadBridgeXml" which has Body. 
+In "LoadBridgeXml", In Input Section of Header add two fields "String MessageID" with value as 11, "String SystemID" with value as 12, "String RequestorID" with value as 12.
+In Output Section of Body add two fields "String CustomerNumber"  with value as 4514570000122220 and "String CardNumber"  with value as 4514570000155540

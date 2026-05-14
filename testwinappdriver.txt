@@ -1,0 +1,75 @@
+from appium import webdriver
+from appium.webdriver.common.appiumby import AppiumBy
+import time
+from appium.options.windows import WindowsOptions
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
+from selenium.webdriver.common.actions.pointer_input import PointerInput
+from tkinter import messagebox
+import tkinter as tk
+
+# Force correct capability mapping
+options = WindowsOptions()
+options.set_capability("app", r"C:\WebServiceStudio.exe")
+
+driver = webdriver.Remote(
+    command_executor="http://127.0.0.1:4724",
+    options=options
+)
+
+
+try:
+    # Example: Interact with WSDL text box
+    wait = WebDriverWait(driver, 15)
+
+    wsdl_textbox = wait.until(
+    EC.presence_of_element_located((AppiumBy.ACCESSIBILITY_ID, "1001"))
+    )
+    path = r"C:\test.wsdl"
+
+    wsdl_textbox.click()
+    wsdl_textbox.clear()
+
+    for ch in path:
+        wsdl_textbox.send_keys(ch)
+  
+
+    # Click the 'Get' button
+    get_button = driver.find_element(AppiumBy.NAME, "Get")
+    get_button.click()
+
+    
+    time.sleep(5)
+    #tabs = driver.find_elements(AppiumBy.CLASS_NAME, "TabItem")
+    #driver.execute_script("arguments[0].click();", tabs[2])
+    
+    #Click Tab WSDLs & Proxy 
+    driver.execute_script("windows: click", {"x": 373, "y": 165})
+    driver.execute_script("windows: click", {"x": 286, "y": 165})
+
+      # Enter value
+    
+    wsdl_textbox = wait.until(
+    EC.presence_of_element_located((AppiumBy.NAME, "BasicAuthPassword"))
+    messagebox.showinfo("Done", "BasicAuthPassword displayed successfully")
+    )
+    path = r"C:\test.wsdl"
+
+    wsdl_textbox.click()
+    for ch in path:
+        wsdl_textbox.send_keys(ch)
+     
+   
+    time.sleep(500)
+
+ 
+
+       
+
+    print("Automation completed successfully.")
+
+finally:
+    # Close the session
+    driver.quit()

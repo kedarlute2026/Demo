@@ -1,0 +1,15 @@
+1) create a main folder like "axis-solution"
+2) paste above zip code in it and unzip
+3) open a command prompt from this path
+4) create a virtual environment using python
+cmd : python -m venv sopa
+5) in that command prompt 
+type "code ." this will open vs code
+6) in vs code terminal go to ...../soap/Scripts
+cd soap
+cd Scripts
+and Activate.ps1 and enter
+soap env will be activated
+7) come back to project folder like cd ../..
+8) pip install -r requirements
+9) python main.py

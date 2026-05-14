@@ -1,0 +1,52 @@
+from zeep import Client
+from tkinter import Tk, messagebox
+from zeep.transports import Transport
+import requests
+
+session = requests.Session()
+session.verify = False  # only for testing
+
+client = Client(wsdl=wsdl_url, transport=Transport(session=session))
+
+# Step 1: Load WSDL
+wsdl_url = "https://xyz/cardServices.asmx?WSDL"
+client = Client(wsdl=wsdl_url)
+
+# Step 2–4: Build XML request (IMPORTANT PART)
+xml_request = """<?xml version="1.0" encoding="utf-8"?>
+<bridge xmlns="http://tempuri.org/">
+  <Header>
+    <MessageID>99</MessageID>
+    <SystemID>98</SystemID>
+    <RequestorID>12</RequestorID>
+  </Header>
+</bridge>
+"""
+
+try:
+    # Step 5: Invoke service
+    response = client.service.LoadBridgeXml(xmlRequest=xml_request)
+
+    # Step 6: Extract CardNumber
+    # Response is XML string → parse it
+    from xml.etree import ElementTree as ET
+
+    root = ET.fromstring(response)
+
+    # Adjust namespace if needed
+    card_number = root.find(".//CardNumber")
+
+    if card_number is not None:
+        card_value = card_number.text
+    else:
+        card_value = "CardNumber not found"
+
+    # Show message box
+    root_ui = Tk()
+    root_ui.withdraw()
+    messagebox.showinfo("Card Number", card_value)
+
+except Exception as e:
+    root_ui = Tk()
+    root_ui.withdraw()
+    messagebox.showerror("Error", str(e))

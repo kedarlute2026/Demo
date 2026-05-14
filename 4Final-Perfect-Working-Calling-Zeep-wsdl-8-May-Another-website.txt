@@ -1,0 +1,32 @@
+"""A SeleniumBase test for verifying Login functionality on Swag Labs."""
+import calculator
+from tkinter import Tk, messagebox
+from seleniumbase import BaseCase
+BaseCase.main(__name__, __file__)
+
+# Define global variable
+globalval = None
+
+class SwagLabsLoginTests(BaseCase):
+    def login_to_swag_labs(self):
+
+        global globalval
+        # Run the calculation first to set the global_result
+        calculator.calculate_sum()
+
+        # Access the global variable
+        messagebox.showinfo("Result from calculator:", calculator.global_result)
+        print("Result from calculator:", calculator.global_result)
+        # globalval = calculator.global_result
+
+        self.open("https://centresuite.uat.cloud.tsys.com/Centre/Public/Logon/Index?ReturnUrl=%2fCentre")
+        #self.wait_for_element("div.tsys-logo")
+        self.type("//input[@name='LogonId']", calculator.global_result )
+        self.type("//input[@name='Password']", "secret_sauce")
+        self.click('input[type="submit"]')
+
+    
+    def test_swag_labs_login(self):
+        self.login_to_swag_labs()
+        self.assert_element("div.inventory_list")
+        self.js_click("a#logout_sidebar_link")
